@@ -36,20 +36,26 @@
     },
     created() {
       const blogId = this.$route.params.blogId
-      console.log(blogId)
       const _this = this
       this.$axios.get('/blog/' + blogId).then(res => {
         const blog = res.data.data
+        if (!blog) {
+          _this.$message.error('博客不存在或已被删除')
+          return
+        }
         _this.blog.id = blog.id
         _this.blog.title = blog.title
 
-        var MardownIt = require("markdown-it")
-        var md = new MardownIt()
+        const MarkdownIt = require("markdown-it")
+        const md = new MarkdownIt()
 
-        var result = md.render(blog.content)
-        _this.blog.content = result
-        _this.ownBlog = (blog.userId === _this.$store.getters.getUser.id)
+        _this.blog.content = md.render(blog.content || '')
 
+        const currentUser = _this.$store.getters.getUser
+        _this.ownBlog = !!(currentUser && blog.userId === currentUser.id)
+
+      }).catch(err => {
+        console.error('获取博客详情失败', err)
       })
     }
   }

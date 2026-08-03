@@ -40,7 +40,7 @@
     components: {Header},
     data() {
       return {
-        blogs: {},
+        blogs: [],
         currentPage: 1,
         total: 0,
         pageSize: 5
@@ -50,12 +50,14 @@
       page(currentPage) {
         const _this = this
         _this.$axios.get("/blogs?currentPage=" + currentPage).then(res => {
-          console.log(res)
-          _this.blogs = res.data.data.records
-          _this.currentPage = res.data.data.current
-          _this.total = res.data.data.total
-          _this.pageSize = res.data.data.size
+          const page = res.data.data
+          _this.blogs = page.records
+          _this.currentPage = page.current
+          _this.total = page.total
+          _this.pageSize = page.size
 
+        }).catch(err => {
+          console.error('获取博客列表失败', err)
         })
       }
     },

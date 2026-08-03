@@ -4,6 +4,7 @@ import cn.hutool.core.bean.BeanUtil;
 import com.markerhub.entity.User;
 import com.markerhub.service.UserService;
 import com.markerhub.util.JwtUtils;
+import io.jsonwebtoken.Claims;
 import org.apache.shiro.authc.*;
 import org.apache.shiro.authz.AuthorizationInfo;
 import org.apache.shiro.realm.AuthorizingRealm;
@@ -35,14 +36,24 @@ public class AccountRealm extends AuthorizingRealm {
 
         JwtToken jwtToken = (JwtToken) token;
 
-        String userId = jwtUtils.getClaimByToken((String) jwtToken.getPrincipal()).getSubject();
+        Claims claims = jwtUtils.getClaimByToken((String) jwtToken.getPrincipal());
+        if (claims == null) {
+            throw new AuthenticationException("token无效，请重新登录");
+        }
 
-        User user = userService.getById(Long.valueOf(userId));
+        long userId;
+        try {
+            userId = Long.parseLong(claims.getSubject());
+        } catch (NumberFormatException e) {
+            throw new AuthenticationException("token内容非法，请重新登录");
+        }
+
+        User user = userService.getById(userId);
         if (user == null) {
             throw new UnknownAccountException("账户不存在");
         }
 
-        if (user.getStatus() == -1) {
+        if (Integer.valueOf(-1).equals(user.getStatus())) {
             throw new LockedAccountException("账户已被锁定");
         }
 
