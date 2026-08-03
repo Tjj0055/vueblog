@@ -67,19 +67,19 @@
               headers: {
                 "Authorization": localStorage.getItem("token")
               }
-            }).then(res => {
-              console.log(res)
+            }).then(() => {
               _this.$alert('操作成功', '提示', {
                 confirmButtonText: '确定',
-                callback: action => {
+                callback: () => {
                   _this.$router.push("/blogs")
                 }
               });
 
+            }).catch(err => {
+              console.error('保存博客失败', err)
             })
 
           } else {
-            console.log('error submit!!');
             return false;
           }
         });
@@ -90,15 +90,20 @@
     },
     created() {
       const blogId = this.$route.params.blogId
-      console.log(blogId)
       const _this = this
       if(blogId) {
         this.$axios.get('/blog/' + blogId).then(res => {
           const blog = res.data.data
+          if (!blog) {
+            _this.$message.error('博客不存在或已被删除')
+            return
+          }
           _this.ruleForm.id = blog.id
           _this.ruleForm.title = blog.title
           _this.ruleForm.description = blog.description
           _this.ruleForm.content = blog.content
+        }).catch(err => {
+          console.error('获取博客详情失败', err)
         })
       }
 

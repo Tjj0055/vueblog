@@ -53,22 +53,25 @@
             const _this = this
             this.$axios.post('/login', this.ruleForm).then(res => {
 
-              console.log(res.data)
               const jwt = res.headers['authorization']
               const userInfo = res.data.data
+
+              if (!jwt) {
+                _this.$message.error('登录失败，服务端未返回凭证')
+                return
+              }
 
               // 把数据共享出去
               _this.$store.commit("SET_TOKEN", jwt)
               _this.$store.commit("SET_USERINFO", userInfo)
 
-              // 获取
-              console.log(_this.$store.getters.getUser)
-
               _this.$router.push("/blogs")
+            }).catch(err => {
+              // 错误提示已由axios拦截器统一展示，这里只保证异常不会被静默吞掉
+              console.error('登录失败', err)
             })
 
           } else {
-            console.log('error submit!!');
             return false;
           }
         });

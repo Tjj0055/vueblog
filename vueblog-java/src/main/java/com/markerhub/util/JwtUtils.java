@@ -47,7 +47,7 @@ public class JwtUtils {
                     .parseClaimsJws(token)
                     .getBody();
         }catch (Exception e){
-            log.debug("validate is token error ", e);
+            log.warn("解析jwt失败：{}", e.getMessage());
             return null;
         }
     }

@@ -54,11 +54,11 @@ public class BlogController {
 
 //        Assert.isTrue(false, "公开版不能任意编辑！");
 
-        Blog temp = null;
+        Blog temp;
         if(blog.getId() != null) {
             temp = blogService.getById(blog.getId());
+            Assert.notNull(temp, "该博客已被删除");
             // 只能编辑自己的文章
-            System.out.println(ShiroUtil.getProfile().getId());
             Assert.isTrue(temp.getUserId().longValue() == ShiroUtil.getProfile().getId().longValue(), "没有权限编辑");
 
         } else {

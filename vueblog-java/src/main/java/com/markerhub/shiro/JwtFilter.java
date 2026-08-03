@@ -4,6 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.markerhub.common.lang.Result;
 import com.markerhub.util.JwtUtils;
 import io.jsonwebtoken.Claims;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.shiro.authc.AuthenticationException;
 import org.apache.shiro.authc.AuthenticationToken;
 import org.apache.shiro.authc.ExpiredCredentialsException;
@@ -20,6 +21,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
+@Slf4j
 @Component
 public class JwtFilter extends AuthenticatingFilter {
 
@@ -64,13 +66,19 @@ public class JwtFilter extends AuthenticatingFilter {
         HttpServletResponse httpServletResponse = (HttpServletResponse) response;
 
         Throwable throwable = e.getCause() == null ? e : e.getCause();
-        Result result = Result.fail(throwable.getMessage());
+        String message = StringUtils.isEmpty(throwable.getMessage()) ? "认证失败" : throwable.getMessage();
+        log.warn("jwt认证失败：{}", message, e);
+
+        Result result = Result.fail(401, message, null);
         String json = JSONUtil.toJsonStr(result);
+
+        httpServletResponse.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        httpServletResponse.setContentType("application/json;charset=UTF-8");
 
         try {
             httpServletResponse.getWriter().print(json);
         } catch (IOException ioException) {
-
+            log.error("写入认证失败响应异常", ioException);
         }
         return false;
     }

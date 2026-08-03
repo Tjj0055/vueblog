@@ -39,10 +39,12 @@
           headers: {
             "Authorization": localStorage.getItem("token")
           }
-        }).then(res => {
+        }).catch(err => {
+          // 服务端退出失败时仍然清理本地登录状态
+          console.error('退出登录失败', err)
+        }).then(() => {
           _this.$store.commit("REMOVE_INFO")
           _this.$router.push("/login")
-
         })
       }
     },
