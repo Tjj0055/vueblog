@@ -27,8 +27,12 @@
 </template>
 
 <script>
+  import formMixin from "../mixins/form";
+  import {login} from "../api/account";
+
   export default {
     name: "Login",
+    mixins: [formMixin],
     data() {
       return {
         ruleForm: {
@@ -47,34 +51,23 @@
       };
     },
     methods: {
-      submitForm(formName) {
-        this.$refs[formName].validate((valid) => {
-          if (valid) {
-            const _this = this
-            this.$axios.post('/login', this.ruleForm).then(res => {
+      onSubmit() {
+        const _this = this
+        login(this.ruleForm).then(res => {
 
-              console.log(res.data)
-              const jwt = res.headers['authorization']
-              const userInfo = res.data.data
+          console.log(res.data)
+          const jwt = res.headers['authorization']
+          const userInfo = res.data.data
 
-              // 把数据共享出去
-              _this.$store.commit("SET_TOKEN", jwt)
-              _this.$store.commit("SET_USERINFO", userInfo)
+          // 把数据共享出去
+          _this.$store.commit("SET_TOKEN", jwt)
+          _this.$store.commit("SET_USERINFO", userInfo)
 
-              // 获取
-              console.log(_this.$store.getters.getUser)
+          // 获取
+          console.log(_this.$store.getters.getUser)
 
-              _this.$router.push("/blogs")
-            })
-
-          } else {
-            console.log('error submit!!');
-            return false;
-          }
-        });
-      },
-      resetForm(formName) {
-        this.$refs[formName].resetFields();
+          _this.$router.push("/blogs")
+        })
       }
     }
   }

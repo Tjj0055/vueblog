@@ -16,11 +16,7 @@ public class Result implements Serializable {
     }
 
     public static Result succ(int code, String msg, Object data) {
-        Result r = new Result();
-        r.setCode(code);
-        r.setMsg(msg);
-        r.setData(data);
-        return r;
+        return of(code, msg, data);
     }
 
     public static Result fail(String msg) {
@@ -32,6 +28,10 @@ public class Result implements Serializable {
     }
 
     public static Result fail(int code, String msg, Object data) {
+        return of(code, msg, data);
+    }
+
+    private static Result of(int code, String msg, Object data) {
         Result r = new Result();
         r.setCode(code);
         r.setMsg(msg);

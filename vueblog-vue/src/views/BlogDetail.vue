@@ -20,6 +20,7 @@
 <script>
   import 'github-markdown-css'
   import Header from "../components/Header";
+  import {fetchBlog} from "../api/blog";
 
   export default {
     name: "BlogDetail.vue",
@@ -38,7 +39,7 @@
       const blogId = this.$route.params.blogId
       console.log(blogId)
       const _this = this
-      this.$axios.get('/blog/' + blogId).then(res => {
+      fetchBlog(blogId).then(res => {
         const blog = res.data.data
         _this.blog.id = blog.id
         _this.blog.title = blog.title

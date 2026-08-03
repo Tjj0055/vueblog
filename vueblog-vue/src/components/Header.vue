@@ -21,6 +21,8 @@
 </template>
 
 <script>
+  import {logout as logoutApi} from "../api/account";
+
   export default {
     name: "Header",
     data() {
@@ -35,11 +37,7 @@
     methods: {
       logout() {
         const _this = this
-        _this.$axios.get("/logout", {
-          headers: {
-            "Authorization": localStorage.getItem("token")
-          }
-        }).then(res => {
+        logoutApi().then(res => {
           _this.$store.commit("REMOVE_INFO")
           _this.$router.push("/login")
 

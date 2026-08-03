@@ -34,6 +34,7 @@
 
 <script>
   import Header from "../components/Header";
+  import {fetchBlogs} from "../api/blog";
 
   export default {
     name: "Blogs.vue",
@@ -49,7 +50,7 @@
     methods: {
       page(currentPage) {
         const _this = this
-        _this.$axios.get("/blogs?currentPage=" + currentPage).then(res => {
+        fetchBlogs(currentPage).then(res => {
           console.log(res)
           _this.blogs = res.data.data.records
           _this.currentPage = res.data.data.current
