@@ -1,7 +1,7 @@
 import axios from 'axios'
-import Element from 'element-ui'
 import router from './router'
 import store from './store'
+import {showError} from './utils/message'
 
 
 axios.defaults.baseURL = "http://localhost:8081"
@@ -22,7 +22,7 @@ axios.interceptors.response.use(response => {
       return response
     } else {
 
-      Element.Message.error('错了哦，这是一条错误消息', {duration: 3 * 1000})
+      showError('错了哦，这是一条错误消息')
 
       return Promise.reject(response.data.msg)
     }
@@ -38,7 +38,7 @@ axios.interceptors.response.use(response => {
       router.push("/login")
     }
 
-    Element.Message.error(error.message, {duration: 3 * 1000})
+    showError(error.message)
     return Promise.reject(error)
   }
 )

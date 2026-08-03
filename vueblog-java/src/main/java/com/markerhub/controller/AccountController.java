@@ -7,6 +7,7 @@ import com.markerhub.common.dto.LoginDto;
 import com.markerhub.common.lang.Result;
 import com.markerhub.entity.User;
 import com.markerhub.service.UserService;
+import com.markerhub.util.HttpUtil;
 import com.markerhub.util.JwtUtils;
 import org.apache.shiro.SecurityUtils;
 import org.apache.shiro.authz.annotation.RequiresAuthentication;
@@ -40,8 +41,8 @@ public class AccountController {
         }
         String jwt = jwtUtils.generateToken(user.getId());
 
-        response.setHeader("Authorization", jwt);
-        response.setHeader("Access-control-Expose-Headers", "Authorization");
+        response.setHeader(HttpUtil.AUTHORIZATION_HEADER, jwt);
+        response.setHeader("Access-control-Expose-Headers", HttpUtil.AUTHORIZATION_HEADER);
 
         return Result.succ(MapUtil.builder()
                 .put("id", user.getId())

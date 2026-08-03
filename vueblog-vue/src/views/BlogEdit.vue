@@ -32,9 +32,13 @@
 
 <script>
   import Header from "../components/Header";
+  import formMixin from "../mixins/form";
+  import {fetchBlog, saveBlog} from "../api/blog";
+
   export default {
     name: "BlogEdit.vue",
     components: {Header},
+    mixins: [formMixin],
     data() {
       return {
         ruleForm: {
@@ -58,34 +62,18 @@
       };
     },
     methods: {
-      submitForm(formName) {
-        this.$refs[formName].validate((valid) => {
-          if (valid) {
+      onSubmit() {
+        const _this = this
+        saveBlog(this.ruleForm).then(res => {
+          console.log(res)
+          _this.$alert('操作成功', '提示', {
+            confirmButtonText: '确定',
+            callback: action => {
+              _this.$router.push("/blogs")
+            }
+          });
 
-            const _this = this
-            this.$axios.post('/blog/edit', this.ruleForm, {
-              headers: {
-                "Authorization": localStorage.getItem("token")
-              }
-            }).then(res => {
-              console.log(res)
-              _this.$alert('操作成功', '提示', {
-                confirmButtonText: '确定',
-                callback: action => {
-                  _this.$router.push("/blogs")
-                }
-              });
-
-            })
-
-          } else {
-            console.log('error submit!!');
-            return false;
-          }
-        });
-      },
-      resetForm(formName) {
-        this.$refs[formName].resetFields();
+        })
       }
     },
     created() {
@@ -93,7 +81,7 @@
       console.log(blogId)
       const _this = this
       if(blogId) {
-        this.$axios.get('/blog/' + blogId).then(res => {
+        fetchBlog(blogId).then(res => {
           const blog = res.data.data
           _this.ruleForm.id = blog.id
           _this.ruleForm.title = blog.title
