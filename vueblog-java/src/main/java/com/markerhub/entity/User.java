@@ -3,6 +3,7 @@ package com.markerhub.entity;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
@@ -40,6 +41,7 @@ public class User implements Serializable {
     @Email(message = "邮箱格式不正确")
     private String email;
 
+    @JsonIgnore
     private String password;
 
     private Integer status;

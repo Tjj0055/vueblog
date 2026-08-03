@@ -39,11 +39,12 @@ public class GlobalExceptionHandler {
         return Result.fail(e.getMessage());
     }
 
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     @ExceptionHandler(value = RuntimeException.class)
     public Result handler(RuntimeException e) {
-        log.error("运行时异常：----------------{}", e);
-        return Result.fail(e.getMessage());
+        log.error("运行时异常：----------------", e);
+        // 不向客户端暴露内部异常信息
+        return Result.fail("系统繁忙，请稍后再试");
     }
 
 }
