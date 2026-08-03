@@ -36,6 +36,19 @@ public class CodeGenerator {
         throw new MybatisPlusException("请输入正确的" + tip + "！");
     }
 
+    private static String env(String name, String defaultValue) {
+        String value = System.getenv(name);
+        return StringUtils.isNotEmpty(value) ? value : defaultValue;
+    }
+
+    private static String requiredEnv(String name) {
+        String value = System.getenv(name);
+        if (StringUtils.isEmpty(value)) {
+            throw new MybatisPlusException("请设置环境变量" + name);
+        }
+        return value;
+    }
+
     public static void main(String[] args) {
         // 代码生成器
         AutoGenerator mpg = new AutoGenerator();
@@ -53,11 +66,12 @@ public class CodeGenerator {
 
         // 数据源配置
         DataSourceConfig dsc = new DataSourceConfig();
-        dsc.setUrl("jdbc:mysql://localhost:3306/vueblog?useUnicode=true&useSSL=false&characterEncoding=utf8&serverTimezone=UTC");
+        // 数据库连接信息从环境变量读取，不写入代码
+        dsc.setUrl(env("MYSQL_URL", "jdbc:mysql://localhost:3306/vueblog?useUnicode=true&useSSL=false&characterEncoding=utf8&serverTimezone=UTC"));
         // dsc.setSchemaName("public");
         dsc.setDriverName("com.mysql.cj.jdbc.Driver");
-        dsc.setUsername("root");
-        dsc.setPassword("admin");
+        dsc.setUsername(requiredEnv("MYSQL_USERNAME"));
+        dsc.setPassword(requiredEnv("MYSQL_PASSWORD"));
         mpg.setDataSource(dsc);
 
         // 包配置

@@ -4,6 +4,7 @@ package com.markerhub.controller;
 import com.markerhub.common.lang.Result;
 import com.markerhub.entity.User;
 import com.markerhub.service.UserService;
+import com.markerhub.util.ShiroUtil;
 import org.apache.shiro.authz.annotation.RequiresAuthentication;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
@@ -27,10 +28,12 @@ public class UserController {
     @RequiresAuthentication
     @GetMapping("/index")
     public Result index() {
-        User user = userService.getById(1L);
+        // 只返回当前登录用户，不返回固定用户
+        User user = userService.getById(ShiroUtil.getProfile().getId());
         return Result.succ(user);
     }
 
+    @RequiresAuthentication
     @PostMapping("/save")
     public Result save(@Validated @RequestBody User user) {
         return Result.succ(user);

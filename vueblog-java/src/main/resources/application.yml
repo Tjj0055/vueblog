@@ -4,6 +4,10 @@ server:
   port: 8081
 markerhub:
   jwt:
-    secret: f4e2e52034348f86b67cde581c0f9eb5
+    # 必须通过环境变量注入，未配置时应用启动失败
+    secret: ${JWT_SECRET}
     expire: 604800
     header: Authorization
+  cors:
+    # 允许跨域的来源，多个用逗号分隔
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:8080}

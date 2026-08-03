@@ -2,6 +2,7 @@ package com.markerhub.shiro;
 
 import cn.hutool.json.JSONUtil;
 import com.markerhub.common.lang.Result;
+import com.markerhub.config.CorsProperties;
 import com.markerhub.util.JwtUtils;
 import io.jsonwebtoken.Claims;
 import org.apache.shiro.authc.AuthenticationException;
@@ -25,6 +26,9 @@ public class JwtFilter extends AuthenticatingFilter {
 
     @Autowired
     JwtUtils jwtUtils;
+
+    @Autowired
+    CorsProperties corsProperties;
 
     @Override
     protected AuthenticationToken createToken(ServletRequest servletRequest, ServletResponse servletResponse) throws Exception {
@@ -80,9 +84,16 @@ public class JwtFilter extends AuthenticatingFilter {
 
         HttpServletRequest httpServletRequest = WebUtils.toHttp(request);
         HttpServletResponse httpServletResponse = WebUtils.toHttp(response);
-        httpServletResponse.setHeader("Access-control-Allow-Origin", httpServletRequest.getHeader("Origin"));
-        httpServletResponse.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS,PUT,DELETE");
-        httpServletResponse.setHeader("Access-Control-Allow-Headers", httpServletRequest.getHeader("Access-Control-Request-Headers"));
+        String origin = httpServletRequest.getHeader("Origin");
+        httpServletResponse.addHeader("Vary", "Origin");
+        // 只对白名单内的来源返回跨域响应头
+        if (corsProperties.isAllowedOrigin(origin)) {
+            httpServletResponse.setHeader("Access-Control-Allow-Origin", origin);
+            httpServletResponse.setHeader("Access-Control-Allow-Credentials", "true");
+            httpServletResponse.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS,PUT,DELETE");
+            httpServletResponse.setHeader("Access-Control-Allow-Headers", "Authorization,Content-Type");
+            httpServletResponse.setHeader("Access-Control-Expose-Headers", "Authorization");
+        }
         // 跨域时会首先发送一个OPTIONS请求，这里我们给OPTIONS请求直接返回正常状态
         if (httpServletRequest.getMethod().equals(RequestMethod.OPTIONS.name())) {
             httpServletResponse.setStatus(org.springframework.http.HttpStatus.OK.value());

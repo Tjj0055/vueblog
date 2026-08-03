@@ -17,6 +17,28 @@
 ![图片](https://image-1300566513.cos.ap-guangzhou.myqcloud.com/upload/images/20200613/5e291faeaef648af87b8b33483eef5bd.png)
 
 
+### 环境变量
+
+后端启动前必须配置以下环境变量（不再在代码/配置文件中保存明文密钥）：
+
+| 变量 | 说明 |
+| --- | --- |
+| `JWT_SECRET` | JWT签名密钥，建议32字节以上随机值，未配置时应用启动失败 |
+| `MYSQL_USERNAME` / `MYSQL_PASSWORD` | 数据库账号密码 |
+| `CORS_ALLOWED_ORIGINS` | 允许跨域的前端来源，多个用逗号分隔，默认 `http://localhost:8080` |
+| `MYSQL_ROOT_PASSWORD` | 仅docker-compose部署时使用 |
+
+例如：
+
+```bash
+export JWT_SECRET=$(openssl rand -hex 32)
+export MYSQL_USERNAME=root
+export MYSQL_PASSWORD=your-password
+export CORS_ALLOWED_ORIGINS=http://localhost:8080
+```
+
+前端可通过 `VUE_APP_API_BASE_URL` 指定后端地址。
+
 ### 项目文档：
 
 开发文档：https://juejin.im/post/5ecfca676fb9a04793456fb8

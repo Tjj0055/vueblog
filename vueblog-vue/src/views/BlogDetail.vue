@@ -36,7 +36,6 @@
     },
     created() {
       const blogId = this.$route.params.blogId
-      console.log(blogId)
       const _this = this
       this.$axios.get('/blog/' + blogId).then(res => {
         const blog = res.data.data
@@ -44,7 +43,8 @@
         _this.blog.title = blog.title
 
         var MardownIt = require("markdown-it")
-        var md = new MardownIt()
+        // 禁止渲染正文中的原生HTML，避免XSS
+        var md = new MardownIt({html: false, linkify: false})
 
         var result = md.render(blog.content)
         _this.blog.content = result
